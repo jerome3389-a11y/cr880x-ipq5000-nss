@@ -1,10 +1,12 @@
-# LuCI preset (ipq50xx-openwrt-nss): Argon as the default theme.
+# LuCI preset (ipq50xx-openwrt-nss): Argon as the default theme,
+# Simplified Chinese as the default language.
 # Moved here from 99-custom 2026-11-09 (static file, no script).
-# Content is the stock luci-base config with mediaurlbase set to Argon;
-# the rest is unchanged (taken from the running build #5 backup).
+# Content is the stock luci-base config with mediaurlbase set to Argon
+# and lang set to zh_Hans; the rest is unchanged (taken from the
+# running build #5 backup).
 
 config core 'main'
-	option lang 'auto'
+	option lang 'zh_Hans'
 	option mediaurlbase '/luci-static/argon'
 	option resourcebase '/luci-static/resources'
 	option ubuspath '/ubus/'
