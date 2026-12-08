@@ -306,21 +306,23 @@ jobs:
             exit 1
           fi
 
-      - name: Pin feeds to proven commits
+      - name: Set feed sources
         run: |
           set -Eeuo pipefail
           trap 'status=$?; printf "ERROR: command failed at line %s (exit %s): %s\n" "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
           cd openwrt
-          # Reproducibility: the base tree's feeds.conf.default tracks
-          # branches, and packages + luci moved between run #1 and run
-          # #5. Copy the repo's pinned feeds.conf (run #5's exact feed
-          # commits) so a rebuild pulls identical feed code.
+          # The repo's feeds.conf names the feed sources: only the nss
+          # feed is pinned (the NSS driver feed, the core of this
+          # project); the other feeds track their branch tip, so a
+          # rebuild pulls the latest feed code. Copy it over the base
+          # tree's feeds.conf.default before running ./scripts/feeds
+          # update.
           cp ../feeds.conf feeds.conf
-          # Log precision: print exactly which feed commits are pinned,
-          # so the log alone shows the feed state for this run.
-          echo "=== PINNED FEEDS ==="
+          # Log precision: print the feed sources, so the log alone
+          # shows the feed state for this run.
+          echo "=== FEED SOURCES ==="
           grep -v '^#' feeds.conf | grep -v '^$'
-          echo "=== PIN FEEDS OK ==="
+          echo "=== FEED SOURCES OK ==="
 
       # Build cache (AX1800-style): ccache + staging_dir, so a rebuild
       # reuses the toolchain and already-built packages instead of
@@ -424,7 +426,7 @@ jobs:
           # feeds.conf.default of the base tree already names the nss feed
           # (kuncy7/nss-packages, branch ipq50xx-rebase).
           # The nss feed is pinned by commit in this repo's feeds.conf
-          # (4fa071ab), copied over feeds.conf.default above, so a
+          # (be1d4f54), copied over feeds.conf.default above, so a
           # branch tip can no longer move the build.
           # Log precision (IPQ6000-style): update one feed at a time, each
           # with its own marker, so a failure names the exact feed in the
@@ -478,7 +480,7 @@ jobs:
           echo "ANCHOR OK: mac80211 backports 7.2"
           test -f package/kernel/mac80211/patches/nss-extra/ath11k/999-907-ath11k-Enable-NSS-for-ipq5018-qcn6122.patch || { echo "::error::ANCHOR FAILED: kuncy7 999-907 patch missing — re-verify the ath11k patches against the new backports before building"; exit 1; }
           echo "ANCHOR OK: kuncy7 999-907 present"
-          # ECM 9001 (QoS tags) is patch 0060 in the pinned nss feed (4fa071ab).
+          # ECM 9001 (QoS tags) is patch 0060 in the pinned nss feed (be1d4f54).
           test -f feeds/nss/qca-nss-ecm/patches/0060-frontends-cmn-give-both-qos-tags-of-a-ported-connection-a-value.patch || { echo "::error::ANCHOR FAILED: nss feed lacks ECM 0060 patch — check the nss feed pin"; exit 1; }
           echo "ANCHOR OK: nss feed ECM 0060 present"
           # PTK 0009 touches ap.uc append_vars and the wifi-iface schema.

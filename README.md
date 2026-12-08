@@ -10,16 +10,16 @@
 | 内核 | 6.18（6.18.55） |
 | NSS 固件 | 12.5（12.5-210-MP；编译时可选 12.2，驱动必须与固件版本对应） |
 | 目标 | `qualcommax/ipq50xx`，DSA 拓扑 |
-| LuCI | Argon 为默认主题，简体中文默认，Bootstrap 也在镜像里 |
+| LuCI | Argon 为默认主题，语言跟随浏览器（简体中文可用），Bootstrap 也在镜像里 |
 
-| Feed | 钉住提交 |
+| Feed | 版本 |
 |---|---|
-| packages | `24f7c066` |
-| luci | `ae19cdfd` |
-| routing | `ea8633da` |
-| telephony | `9bcb6d71` |
-| video | `4582d70f` |
-| nss | `4fa071ab` |
+| packages | 每次构建取最新（master） |
+| luci | 每次构建取最新（master） |
+| routing | 每次构建取最新（master） |
+| telephony | 每次构建取最新（master） |
+| video | 每次构建取最新（master） |
+| nss | `be1d4f54`（pinned） |
 
 ## NSS
 
