@@ -197,12 +197,17 @@ jobs:
           echo "=== VERSION: $VERSION (beta: $IS_BETA) ==="
           ls -l release-files/
 
-      # Release changelog (Update): list the repo commits since the
-      # previous release, so each release shows what changed in this
-      # build. The previous release is the most recent release tag
-      # that exists as a git tag in this repo (per-model tags from
-      # before the unified change count too — they point at repo
-      # commits). If none resolves, list the last 10 commits.
+      # Release changelog (Update): a plain-language summary of what
+      # changed FOR THE USER, not a dump of internal commit messages.
+      # Ordinary users do not need pin SHAs or workflow internals —
+      # only what is different for them. The commit subjects since the
+      # previous release are mapped to user-facing lines (deduped);
+      # anything with no user-visible effect is left out. The previous
+      # release is the most recent release tag that exists as a git tag
+      # in this repo (per-model tags from before the unified change
+      # count too). If none resolves, list the last 10 commits.
+      # The full commit history stays in git; the release body is for
+      # users, not a change log for developers.
       - name: Generate release changelog
         if: success()
         run: |
@@ -214,11 +219,34 @@ jobs:
             if git rev-parse "$t" >/dev/null 2>&1; then PREV_TAG="$t"; break; fi
           done
           if [ -n "$PREV_TAG" ]; then
-            CHANGELOG="$(git log "$PREV_TAG"..HEAD --pretty=format:'- %s (%h)' --no-merges)"
+            RAW="$(git log "$PREV_TAG"..HEAD --pretty=format:'%s' --no-merges)"
           else
-            CHANGELOG="$(git log -10 --pretty=format:'- %s (%h)' --no-merges)"
+            RAW="$(git log -10 --pretty=format:'%s' --no-merges)"
           fi
-          [ -n "$CHANGELOG" ] || CHANGELOG="- (no changes recorded)"
+          SUMMARY=""
+          SEEN=""
+          add() {
+            case " $SEEN " in
+              *" $1 "*) return ;;
+            esac
+            SEEN="$SEEN $1"
+            SUMMARY="${SUMMARY}"$'\n'"- $2"
+          }
+          while IFS= read -r subject; do
+            case "$subject" in
+              *sysupgrade*) add sysupgrade "新增 sysupgrade 升级文件：运行中的系统可以直接升级，不用进 U-Boot 重刷" ;;
+              *pin*|*Pin*) add upstream "底层（系统 / 网络加速驱动）更新到最新" ;;
+              *LuCI*|*luci*|*中文*|*language*) add luci "管理界面 / 语言相关更新" ;;
+              *WiFi*|*wifi*|*wireless*|*ath11k*|*regdb*|*160*) add wifi "WiFi 相关修复 / 更新" ;;
+              *README*|*doc*|*文档*) add doc "文档更新" ;;
+              *workflow*|*Workflow*|*Action*|*anchor*|*Anchor*) add build "构建流程调整（固件功能没有变化）" ;;
+              *) ;;
+            esac
+          done <<< "$RAW"
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$'\n'"- 常规更新：底层更新到最新，功能没有变化"
+          fi
+          CHANGELOG="本次更新：$SUMMARY"
           {
             echo "RELEASE_CHANGELOG<<EOF"
             echo "$CHANGELOG"
