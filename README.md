@@ -1,6 +1,10 @@
 # CR880X IPQ5000 NSS
 
-小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台的 OpenWrt 固件自动编译项目：GitHub Actions 自动编译带 Qualcomm NSS 硬件加速的固件。本仓库只放编译脚本、配置和设备定义，不放底包源码；编译时 workflow 按钉住的提交克隆底包再编译。**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是主板版本——M79A、M81、B版。**本项目所有对外命名一律以主板版本（M79A / M81）为准，不用运营商型号当标签。
+小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台的 OpenWrt 固件自动编译项目：GitHub Actions 自动编译带 Qualcomm NSS 硬件加速的固件。本仓库只放编译脚本、配置和设备定义，不放底包源码；编译时 workflow 按钉住的提交克隆底包再编译。
+
+**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是主板版本——M79A、M81、B版。**本项目所有对外命名一律以主板版本（M79A / M81）为准，不用运营商型号当标签。
+
+> 状态：最新正式版 #51（6.18-12.5-51-1，2026-12-08 发布，M79A / M81 构建通过）。#51 只构建验证，未上机验证；M81 未上机验证。
 
 ## 基础版本
 
@@ -12,25 +16,27 @@
 | 目标 | `qualcommax/ipq50xx`，DSA 拓扑 |
 | LuCI | Argon 为默认主题，语言跟随浏览器（简体中文可用），Bootstrap 也在镜像里 |
 
-| Feed | 版本 |
-|---|---|
-| packages | 每次构建取最新（master） |
-| luci | 每次构建取最新（master） |
-| routing | 每次构建取最新（master） |
-| telephony | 每次构建取最新（master） |
-| video | 每次构建取最新（master） |
-| nss | `be1d4f54`（pinned） |
+| Feed | 分支 | 版本 |
+|---|---|---|
+| packages | master | 每次构建取最新 |
+| luci | master | 每次构建取最新 |
+| routing | master | 每次构建取最新 |
+| telephony | master | 每次构建取最新 |
+| video | master | 每次构建取最新 |
+| nss | — | `be1d4f54`（pinned） |
 
 ## NSS
 
-- 全平面 NSS：qca-nss-drv + qca-nss-ecm、NSS 固件加载、dwmac NSS、ath11k NSS（wifili）、DSA NSS、QCA8337、PPPoE、VLAN、IPv6、虚拟接口
-- NSS 内存档：LOW（默认）
-- 已在 M79A 上机验证：NSS 核心启动、有线平面转发、ECM 加速、WiFi 走 NSS 路径
-- 内核 flow offloading（flowtable）必须保持关闭：NSS ECM 是 offload 路径，两者不能同时开
-- bridge-mgr 不在 ipq50xx 上（仅 ipq807x/ipq60xx 的 PPE 栈有），未包含
-- 交换机 port 5 已禁用：QCA8337 的 port 5 不是合法 CPU 口（qca8k 只认 0/6），使能它会让交换机把 WAN 帧洪泛到 GMAC0，CPU 被 softirq 淹没。WAN 与 LAN 全部走单一 conduit eth1（GMAC1/port 0），NSS 只加速这一条
-- packet steering 服务已删：NSS 下该服务会拖慢转发；构建时直接从底包删掉，RPS 保持内核默认
-- CPU 温度：DTS 已加 IPQ5018 TSENS + thermal-zones，LuCI 状态页显示 CPU 温度
+| 项目 | 说明 |
+|---|---|
+| NSS 加速 | qca-nss-drv + qca-nss-ecm、NSS 固件加载、dwmac NSS、ath11k NSS（wifili）、DSA NSS、QCA8337、PPPoE、VLAN、IPv6、虚拟接口 |
+| NSS 内存档 | LOW（默认） |
+| 上机验证 | 已在 M79A 上机验证：NSS 核心启动、有线平面转发、ECM 加速、WiFi 走 NSS 路径 |
+| 内核流量分载 | 必须保持关闭：NSS ECM 是 offload 路径，两者不能同时开 |
+| bridge-mgr | 不在 ipq50xx 上（仅 ipq807x/ipq60xx 的 PPE 栈有），未包含 |
+| 交换机 port 5 | 已禁用：QCA8337 的 port 5 不是合法 CPU 口（qca8k 只认 0/6），使能它会让交换机把 WAN 帧洪泛到 GMAC0，CPU 被 softirq 淹没。WAN 与 LAN 全部走单一 conduit eth1（GMAC1/port 0），NSS 只加速这一条 |
+| packet steering | 服务已删：NSS 下该服务会拖慢转发；构建时直接从底包删掉，RPS 保持内核默认 |
+| CPU 温度 | DTS 已加 IPQ5018 TSENS + thermal-zones，LuCI 状态页显示 CPU 温度 |
 
 ## 固件特性
 
@@ -69,7 +75,7 @@
 - 编译优化：`-O3` + Cortex-A53 crypto 指令集、LTO 开启
 - 内存：256 MiB 物理内存，Linux 可见约 170 MiB；大规则源（adblock XL/XXL/VAR）默认关闭，别贪大
 
-### 出厂默认凭证（公开默认值，刷后可改）
+## 出厂默认凭证
 
 | 项目 | 默认值 |
 |---|---|
@@ -77,6 +83,8 @@
 | WiFi 5G SSID | OpenWrt_5G |
 | WiFi 密码 | 12345678（WPA2） |
 | Root 密码 | password |
+
+> 这些是公开的出厂默认值，刷机后请立即修改 Root 密码和 WiFi 密码。
 
 LuCI 密码页用户名默认 root，填新密码 + 确认 + 保存；或 SSH `passwd`。
 
@@ -92,11 +100,11 @@ LuCI 密码页用户名默认 root，填新密码 + 确认 + 保存；或 SSH `p
 
 ## 刷机与首次开机
 
-- 当前设备（trigsoft 合并分区，单 rootfs）：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
-- sysupgrade 不可用：本设备无平台升级脚本；升级请用 trigsoft web UI 重刷 `factory.ubi`（会清空配置）。
-- 首次安装（原厂分区布局）：UART（115200 8N1）+ TFTP，启动 initramfs，把 `factory.ubi` 写到固件 UBI 分区；刷前备份原厂固件。
-- 刷坏恢复：断电，按住 reset 再通电，多试几次进 trigsoft web UI，刷回已知好的固件。
-- 首次开机：出厂 radio 全开，WiFi 与 root 均已设默认凭证（见上）；默认值是公开的，建议刷后改掉。
+- **当前设备（trigsoft 合并分区，单 rootfs）**：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
+- **sysupgrade 不可用**：本设备无平台升级脚本；升级请用 trigsoft web UI 重刷 `factory.ubi`（会清空配置）。
+- **首次安装（原厂分区布局）**：UART（115200 8N1）+ TFTP，启动 initramfs，把 `factory.ubi` 写到固件 UBI 分区；刷前备份原厂固件。
+- **刷坏恢复**：断电，按住 reset 再通电，多试几次进 trigsoft web UI，刷回已知好的固件。
+- **首次开机**：出厂 radio 全开，WiFi 与 root 均已设默认凭证（见上）；默认值是公开的，建议刷后改掉。
 
 ## 分区表
 
