@@ -16,7 +16,7 @@
 # model each file is for). A re-run gets a new tag because the run
 # attempt is part of the version.
 
-name: Build IPQ50xx NSS firmware (shared)
+name: Build ZWRT IPQ50xx NSS firmware (shared)
 
 on:
   workflow_call:

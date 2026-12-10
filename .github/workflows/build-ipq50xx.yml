@@ -22,7 +22,7 @@
 # (xiaomi_cr8806 / xiaomi_cr8808) that the shared workflow expects, so
 # the shared workflow itself is untouched by this rename.
 
-name: Build IPQ50xx NSS firmware
+name: Build ZWRT IPQ50xx NSS firmware
 
 on:
   workflow_dispatch:
@@ -163,11 +163,11 @@ jobs:
           KERNEL="${VERSION%%-*}"
           if [ "$BRANCH" = "refs/heads/main" ]; then
             IS_BETA="false"
-            RELEASE_NAME="CR880X NSS FW $FIRMWARE - Kernel $KERNEL (Build #${{ github.run_number }}, attempt ${{ github.run_attempt }})"
+            RELEASE_NAME="ZWRT IPQ5000 NSS FW $FIRMWARE - Kernel $KERNEL (Build #${{ github.run_number }}, attempt ${{ github.run_attempt }})"
             BETA_NOTE=""
           else
             IS_BETA="true"
-            RELEASE_NAME="CR880X NSS FW $FIRMWARE - Kernel $KERNEL (Build #${{ github.run_number }}, attempt ${{ github.run_attempt }}) (Beta)"
+            RELEASE_NAME="ZWRT IPQ5000 NSS FW $FIRMWARE - Kernel $KERNEL (Build #${{ github.run_number }}, attempt ${{ github.run_attempt }}) (Beta)"
             BETA_NOTE="Beta (test build): this firmware has not been flash-verified on real hardware. It is published for testing; do not use it as your daily driver until it is confirmed."
           fi
           {
@@ -269,7 +269,7 @@ jobs:
           prerelease: ${{ env.IS_BETA == 'true' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           body: |
-            CR880X NSS firmware (kernel ${{ env.KERNEL }}, NSS firmware ${{ env.FIRMWARE }}).
+            ZWRT NSS firmware (IPQ5000, kernel ${{ env.KERNEL }}, NSS firmware ${{ env.FIRMWARE }}).
 
             ${{ env.BETA_NOTE }}
             ## Firmware files
