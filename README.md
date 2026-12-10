@@ -2,9 +2,9 @@
 
 ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台的 OpenWrt 固件：GitHub Actions 自动编译带 Qualcomm NSS 硬件加速的固件。本仓库只放编译脚本、配置和设备定义，不放底包源码；编译时 workflow 按钉住的提交克隆底包再编译。
 
-**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是主板版本——M79A、M81、B版。**本项目所有对外命名一律以主板版本（M79A / M81）为准，不用运营商型号当标签。
+**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是板本——M79A、M81、B版。**本项目所有对外命名一律以板本（M79A / M81）为准，不用运营商型号当标签。
 
-> 状态：最新正式版 #51（6.18-12.5-51-1，2026-12-08 发布，M79A / M81 构建通过）。#51 只构建验证，未上机验证；M81 未上机验证。
+> 状态：最新正式版 #51（6.18-12.5-51-1，2026-12-08 发布，M79A / M81 构建通过）。#51 只构建验证，未真机验证；M81 未真机验证。
 
 ## 基础版本
 
@@ -31,10 +31,10 @@ ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台
 |---|---|
 | NSS 加速 | qca-nss-drv + qca-nss-ecm、NSS 固件加载、dwmac NSS、ath11k NSS（wifili）、DSA NSS、QCA8337、PPPoE、VLAN、IPv6、虚拟接口 |
 | NSS 内存档 | LOW（默认） |
-| 上机验证 | 已在 M79A 上机验证：NSS 核心启动、有线平面转发、ECM 加速、WiFi 走 NSS 路径 |
+| 真机验证 | 已在 M79A 真机验证：NSS 核心启动、有线平面转发、ECM 加速、WiFi 走 NSS 路径 |
 | 内核流量分载 | 必须保持关闭：NSS ECM 是 offload 路径，两者不能同时开 |
 | bridge-mgr | 不在 ipq50xx 上（仅 ipq807x/ipq60xx 的 PPE 栈有），未包含 |
-| 双 conduit（交换机 port 5） | WAN 走 eth0（GMAC0/port 5），LAN 走 eth1（GMAC1/port 0），各用 ART 里的工厂 MAC，WiFi 跟 LAN。#47 已在 M79A 上机验证（fw_mask 0x3，300M 跑满，NSS 核心约 4%）。上游 DTS 默认禁 port 5 是怕洪泛；#26/#29 的 softirq 风暴是 backport 补丁 0976/0977 造成的，不是双 conduit 本身的问题 |
+| 双 conduit（交换机 port 5） | WAN 走 eth0（GMAC0/port 5），LAN 走 eth1（GMAC1/port 0），各用 ART 里的工厂 MAC，WiFi 跟 LAN。#47 已在 M79A 真机验证（fw_mask 0x3，300M 跑满，NSS 核心约 4%）。上游 DTS 默认禁 port 5 是怕洪泛；#26/#29 的 softirq 风暴是 backport 补丁 0976/0977 造成的，不是双 conduit 本身的问题 |
 | packet steering | 服务已删：NSS 下该服务会拖慢转发；构建时直接从底包删掉，RPS 保持内核默认 |
 | CPU 温度 | DTS 已加 IPQ5018 TSENS + thermal-zones，LuCI 状态页显示 CPU 温度 |
 
@@ -61,7 +61,7 @@ ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台
 - 802.11v 靠 `bss_transition` + `wnm_sleep_mode` 开启；本底包的 ap.uc 不读 `ieee80211v`，不要用它
 - Multicast to unicast 已开：组播帧默认 6M 无 ACK，转单播后正常速率有 ACK
 - LuCI 只走 HTTP：uhttpd 的 443 监听已关（自签名证书每次登录都弹警告）；局域网可信、路由器不对外，HTTP 够用
-- 802.11s：完整版 wpad 带 Mesh 能力，LuCI 里可选 Mesh 模式，但默认不配 Mesh 接口、未上机测过
+- 802.11s：完整版 wpad 带 Mesh 能力，LuCI 里可选 Mesh 模式，但默认不配 Mesh 接口、未真机测过
 - 无线硬件：IPQ5018（2.4G）+ QCN6122（5G），ath11k，双频 WiFi 6（802.11ax）
 - WiFi 预设（首次开机 late init 脚本）：SSID OpenWrt / OpenWrt_5G，WPA2 密码 12345678，信道 auto，2.4G HE20，5G HE160，802.11k/v 开，multicast to unicast 开，地区码 CN
 - 系统时间：时区 CST-8/Asia/Shanghai，LuCI 时间格式 24 小时
@@ -88,20 +88,20 @@ ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台
 
 LuCI 密码页用户名默认 root，填新密码 + 确认 + 保存；或 SSH `passwd`。
 
-## 支持的型号
+## 支持的板本
 
 | 固件（主板版本） | 支持的设备 | 芯片 | 状态 |
 |---|---|---|---|
-| **M79A** | CR8806 / CR8808 / CR8809（M79A，共用同一固件） | IPQ5000 + QCA8337；2.4G FEM MXD7223（无 PA）；5G QCN6122 + RTC66568 | 已在 CR8808（M79A）上机验证 |
-| **M81** | CR8808（A版 M81）、Redmi AX3000、Xiaomi AX3000（与 M81 同硬件） | IPQ5000 + QCA8337；2.4G FEM CTR66266；5G QCN6122 + RTC66568 | 均未上机验证 |
+| **M79A** | CR8806 / CR8808 / CR8809（M79A，共用同一固件） | IPQ5000 + QCA8337；2.4G FEM MXD7223（无 PA）；5G QCN6122 + RTC66568 | 已在 CR8808（M79A）真机验证 |
+| **M81** | CR8808（A版 M81）、Redmi AX3000、Xiaomi AX3000（与 M81 同硬件） | IPQ5000 + QCA8337；2.4G FEM CTR66266；5G QCN6122 + RTC66568 | 均未真机验证 |
 | — | CR881x（B版）及其他所有型号 | IPQ5018 + YT9215S；5G QCN6122；FEM 未确认 | 不支持，刷错变砖 |
 
-认板看主板版号 + 板型，不要只看型号：CR8808 有 M79A 和 M81 两种主板；A版与 B版交换芯片不同，固件不通用。
+认板看板本，不要只看型号：CR8808 有 M79A 和 M81 两种板本；A版与 B版交换芯片不同，固件不通用。
 
 ## 刷机与首次开机
 
-- **当前设备（trigsoft 合并分区，单 rootfs）**：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
-- **sysupgrade 不可用**：本设备无平台升级脚本；升级请用 trigsoft web UI 重刷 `factory.ubi`（会清空配置）。
+- **首次安装**：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
+- **升级（已有本固件在运行）**：用 `sysupgrade.bin`，LuCI（系统 → 备份/升级）或命令行 `sysupgrade` 刷入。升级保留配置可选（建议首次升级不保留，从干净状态开始）。
 - **首次安装（原厂分区布局）**：UART（115200 8N1）+ TFTP，启动 initramfs，把 `factory.ubi` 写到固件 UBI 分区；刷前备份原厂固件。
 - **刷坏恢复**：断电，按住 reset 再通电，多试几次进 trigsoft web UI，刷回已知好的固件。
 - **首次开机**：出厂 radio 全开，WiFi 与 root 均已设默认凭证（见上）；默认值是公开的，建议刷后改掉。
@@ -123,16 +123,17 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 
 ## 编译
 
-- `.github/workflows/build-ipq50xx.yml`（瘦调用方）+ `build-ipq50xx-shared.yml`（共用构建），手动触发（`workflow_dispatch`）
+手动触发（`workflow_dispatch`）或上游变动自动触发测试版：每周一 01:00 UTC 检查上游（底包与 NSS feed），有变动就自动在 `test` 分支构建测试版。
 
 | 输入 | 可选值 | 默认 |
 |---|---|---|
-| `device` | `M79A` / `M81` | —（必填） |
+| `device` | `all` / `M79A` / `M81` | `all`（两个板本同一 run、同一 HEAD 并行编） |
 | `firmware` | `12.5` / `12.2` | `12.5` |
 | `base_ref` | 底包提交 | `b81f8e1d58d531a10383c22198b11233093c50f1` |
 
-- 每次成功编译发一个独立 Release（tag `主板版本-内核-NSS-运行号-尝试号`，如 `M79A-6.18-12.5-21-1`）：先发 draft，验远端摘要通过后再发布，坏版永不公开；release 里只有固件（`factory.ubi`）；buildinfo、完整 `.config`、校验文件与第三方来源清单只作 workflow 诊断产物，不进 release
-- 每个 Release 正文里有 “Update” 一节，列出自上个 Release 以来的仓库提交（自动生成），即本次构建改了什么
+- 正式版与测试版两条线：`main` 分支出正式版，`test` 分支出测试版（prerelease）。测试版测过、确认没问题后合到 `main`，正式版由 `main` 重新构建，不拿测试版的包改 tag。
+- 每次构建发一个 Release（tag `内核-NSS-运行号-尝试号`，如 `6.18-12.5-51-1`，测试版加 `-beta` 后缀）：先发 draft，下载 draft 验远端摘要通过后再发布，坏版永不公开；一个 Release 里有 M79A 与 M81 两个板本的固件（`factory.ubi` + `sysupgrade.bin`），正文写明哪个文件对应哪个板本。
+- 每个 Release 正文里有 “Update” 一节，用普通人能懂的话说明本次改了什么（自动生成，不贴提交记录与 pin）。
 - 要加功能请重编译：本项目不提供自建 kmod 仓库；kmod 包带内核 vermagic，只能装在同一编译的内核上
 
 ## 注意事项
@@ -140,7 +141,7 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 - fork 后先钉住自己的 `base_ref` 与 feeds，不要跟分支走，否则无法复现
 - 保留 defconfig 守卫、targetinfo DEVICE_PACKAGES 校验、无线校验、factory 结构校验：它们专防配置符号被 defconfig 静默丢掉
 - 保留 draft → 验摘要 → 发布：不要直接发布未验的镜像
-- 加设备先看 [docs/adding-devices.md](docs/adding-devices.md)：先把硬件定义清楚（丝印、FEM、caldata），再做 profile / DTS，回来复制配置、往 workflow 加映射，最后上机跑冒烟测试
+- 加设备先看 [docs/adding-devices.md](docs/adding-devices.md)：先把硬件定义清楚（丝印、FEM、caldata），再做 profile / DTS，回来复制配置、往 workflow 加映射，最后真机跑冒烟测试
 - `nss-tools-dwmac` 必须 `=y`，不能 `=m`，否则 NSS 静默不工作且无任何报错
 - 内核 flow offloading 必须关，否则 ECM 看不到流量
 - 驱动必须与固件版本对应（12.5 驱动配 12.2 固件，或反过来，WiFi 计数器会一直是 0）
@@ -151,7 +152,7 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 - B版（YT9215S）在 NSS 树里没有 Linux 驱动，不要把 A版固件往 B版上刷
 - NSS 固件是专有二进制 blob，不是开源软件；不要把它说成开源，也不要把它直接塞进仓库（编译时由 feed 链路获取）
 - 各设备的 caldata 来自设备自己的 ART 分区，不要拷别的板子的 caldata
-- 这是 SNAPSHOT，不是稳定版：底包与 feeds 已钉住以保证复现，rebase 时请重新钉住并验证
+- 这是 SNAPSHOT，不是正式版：底包与 feeds 已钉住以保证复现，rebase 时请重新钉住并验证
 
 ## 合规
 
