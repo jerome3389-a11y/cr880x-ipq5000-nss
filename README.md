@@ -10,8 +10,8 @@
 
 | 项目 | 版本 / 钉住值 |
 |---|---|
-| OpenWrt 底包 | [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma)，分支 `c3po-tag-8021q`，提交 `13e8bc914709c4794b3ec7b0421d2038386e697e` |
-| 内核 | 6.18（6.18.55） |
+| OpenWrt 底包 | [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma)，分支 `c3po-tag-8021q`，提交 `b81f8e1d58d531a10383c22198b11233093c50f1` |
+| 内核 | 6.18（6.18.64） |
 | NSS 固件 | 12.5（12.5-210-MP；编译时可选 12.2，驱动必须与固件版本对应） |
 | 目标 | `qualcommax/ipq50xx`，DSA 拓扑 |
 | LuCI | Argon 为默认主题，语言跟随浏览器（简体中文可用），Bootstrap 也在镜像里 |
@@ -34,7 +34,7 @@
 | 上机验证 | 已在 M79A 上机验证：NSS 核心启动、有线平面转发、ECM 加速、WiFi 走 NSS 路径 |
 | 内核流量分载 | 必须保持关闭：NSS ECM 是 offload 路径，两者不能同时开 |
 | bridge-mgr | 不在 ipq50xx 上（仅 ipq807x/ipq60xx 的 PPE 栈有），未包含 |
-| 交换机 port 5 | 已禁用：QCA8337 的 port 5 不是合法 CPU 口（qca8k 只认 0/6），使能它会让交换机把 WAN 帧洪泛到 GMAC0，CPU 被 softirq 淹没。WAN 与 LAN 全部走单一 conduit eth1（GMAC1/port 0），NSS 只加速这一条 |
+| 双 conduit（交换机 port 5） | WAN 走 eth0（GMAC0/port 5），LAN 走 eth1（GMAC1/port 0），各用 ART 里的工厂 MAC，WiFi 跟 LAN。#47 已在 M79A 上机验证（fw_mask 0x3，300M 跑满，NSS 核心约 4%）。上游 DTS 默认禁 port 5 是怕洪泛；#26/#29 的 softirq 风暴是 backport 补丁 0976/0977 造成的，不是双 conduit 本身的问题 |
 | packet steering | 服务已删：NSS 下该服务会拖慢转发；构建时直接从底包删掉，RPS 保持内核默认 |
 | CPU 温度 | DTS 已加 IPQ5018 TSENS + thermal-zones，LuCI 状态页显示 CPU 温度 |
 
@@ -129,7 +129,7 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 |---|---|---|
 | `device` | `M79A` / `M81` | —（必填） |
 | `firmware` | `12.5` / `12.2` | `12.5` |
-| `base_ref` | 底包提交 | `13e8bc914709c4794b3ec7b0421d2038386e697e` |
+| `base_ref` | 底包提交 | `b81f8e1d58d531a10383c22198b11233093c50f1` |
 
 - 每次成功编译发一个独立 Release（tag `主板版本-内核-NSS-运行号-尝试号`，如 `M79A-6.18-12.5-21-1`）：先发 draft，验远端摘要通过后再发布，坏版永不公开；release 里只有固件（`factory.ubi`）；buildinfo、完整 `.config`、校验文件与第三方来源清单只作 workflow 诊断产物，不进 release
 - 每个 Release 正文里有 “Update” 一节，列出自上个 Release 以来的仓库提交（自动生成），即本次构建改了什么
