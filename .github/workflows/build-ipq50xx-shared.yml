@@ -871,8 +871,11 @@ jobs:
           echo "=== FACTORY IMAGE OK ==="
 
       # Release files are firmware only: the release carries factory.ubi
-      # and nothing else. sysupgrade is unusable on this device (no
-      # platform upgrade script) and initramfs is a first-install-only
+      # and sysupgrade.ubi (the same UBI image under two names: the
+      # UbiFit template builds only factory.ubi, but the platform
+      # upgrade script handles xiaomi,cr8806 via nand_do_upgrade and
+      # platform_check_image accepts any UBI image, so factory.ubi
+      # works for sysupgrade too). initramfs is a first-install-only
       # image; buildinfo, the resolved .config and the sources ledger
       # are diagnostic records, not release files. They go to
       # diagnostics/ (workflow artifact, not release) so debugging a
@@ -907,6 +910,14 @@ jobs:
           if [ "$BRANCH" != "refs/heads/main" ]; then VERSION="${VERSION}-beta"; fi
           FACTORY_UBI="$(ls ../artifacts/*factory.ubi 2>/dev/null | head -1 || true)"
           [ -n "$FACTORY_UBI" ] && mv "$FACTORY_UBI" "../artifacts/${HW}-${VERSION}-factory.ubi"
+          # sysupgrade: the same UBI image under a sysupgrade name.
+          # The UbiFit template builds only factory.ubi, but the
+          # platform upgrade script (xiaomi,cr8806 -> nand_do_upgrade)
+          # accepts any UBI image, so this copy is what users flash
+          # from a running OpenWrt via LuCI/system upgrade.
+          if [ -f "../artifacts/${HW}-${VERSION}-factory.ubi" ]; then
+            cp "../artifacts/${HW}-${VERSION}-factory.ubi" "../artifacts/${HW}-${VERSION}-sysupgrade.ubi"
+          fi
           cp bin/targets/qualcommax/ipq50xx/config.buildinfo ../diagnostics/ 2>/dev/null || true
           cp bin/targets/qualcommax/ipq50xx/feeds.buildinfo ../diagnostics/ 2>/dev/null || true
           # Stage the full resolved .config (upstream-style): the

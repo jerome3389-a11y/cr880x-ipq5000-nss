@@ -118,11 +118,15 @@ jobs:
           # normal for a single-device run, not an error.
           gh run download "${{ github.run_id }}" --name "ipq50xx-xiaomi_cr8806-nss-fw$FIRMWARE" --dir all-artifacts/cr8806 2>/dev/null || echo "(M79A artifact not found)"
           gh run download "${{ github.run_id }}" --name "ipq50xx-xiaomi_cr8808-nss-fw$FIRMWARE" --dir all-artifacts/cr8808 2>/dev/null || echo "(M81 artifact not found)"
-          # Collect every factory image, whatever sub-directory the
-          # download laid out (find, not a fixed path).
+          # Collect every firmware image, whatever sub-directory the
+          # download laid out (find, not a fixed path): factory.ubi
+          # (first install via U-Boot) and sysupgrade.ubi (upgrade
+          # from a running OpenWrt; same UBI image, different name).
           find all-artifacts -name '*factory.ubi' -exec cp {} release-files/ \; 2>/dev/null || true
+          find all-artifacts -name '*sysupgrade.ubi' -exec cp {} release-files/ \; 2>/dev/null || true
           ls -l release-files/
           [ -n "$(ls release-files/*factory.ubi 2>/dev/null)" ] || { echo "::error::no factory.ubi found in build artifacts" >&2; exit 1; }
+          [ -n "$(ls release-files/*sysupgrade.ubi 2>/dev/null)" ] || { echo "::error::no sysupgrade.ubi found in build artifacts" >&2; exit 1; }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -169,11 +173,13 @@ jobs:
           # Only devices actually built in this run are listed.
           {
             echo "FILE_LIST<<EOF"
-            for f in release-files/*factory.ubi; do
+            for f in release-files/*.ubi; do
               b="$(basename "$f")"
               case "$b" in
-                M79A-*) echo "- M79A (CR8806 / CR8808 / CR8809 A版): $b" ;;
-                M81-*) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000): $b" ;;
+                M79A-*factory.ubi) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 首次安装: $b" ;;
+                M79A-*sysupgrade.ubi) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 升级: $b" ;;
+                M81-*factory.ubi) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 首次安装: $b" ;;
+                M81-*sysupgrade.ubi) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 升级: $b" ;;
                 *) echo "- $b" ;;
               esac
             done
@@ -239,7 +245,7 @@ jobs:
             ## Update (changes in this build)
             ${{ env.RELEASE_CHANGELOG }}
 
-            Flash: trigsoft web UI (192.168.10.1) → factory.ubi. sysupgrade is unusable on this device (no platform upgrade script).
+            Flash: first install via trigsoft web UI (192.168.10.1) → factory.ubi; upgrade from a running OpenWrt via LuCI/System → sysupgrade.ubi (same image, keeps settings unless you choose otherwise).
 
             Default credentials (public defaults, change after flashing if you want):
             - WiFi: SSID OpenWrt (2.4G) / OpenWrt_5G (5G), password 12345678 (WPA2)
