@@ -74,7 +74,7 @@ jobs:
       matrix:
         device: ["${{ inputs.device }}"]
     steps:
-      - name: Checkout scaffold repo
+      - name: Checkout project
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
         with:
           persist-credentials: false
@@ -831,7 +831,7 @@ jobs:
       # (fail); it deliberately does not gate on header CRCs (observed
       # to mismatch on known-good images) or exact LEB counts (kernel
       # size legitimately varies).
-      - name: Verify factory image structure
+      - name: Verify factory image
         run: |
           set -Eeuo pipefail
           trap 'status=$?; printf "ERROR: command failed at line %s (exit %s): %s\n" "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
