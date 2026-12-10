@@ -871,17 +871,22 @@ jobs:
           echo "=== FACTORY IMAGE OK ==="
 
       # Release files are firmware only: the release carries factory.ubi
-      # and sysupgrade.ubi (the same UBI image under two names: the
-      # UbiFit template builds only factory.ubi, but the platform
-      # upgrade script handles xiaomi,cr8806 via nand_do_upgrade and
-      # platform_check_image accepts any UBI image, so factory.ubi
-      # works for sysupgrade too). initramfs is a first-install-only
-      # image; buildinfo, the resolved .config and the sources ledger
-      # are diagnostic records, not release files. They go to
-      # diagnostics/ (workflow artifact, not release) so debugging a
-      # build does not lose them. The checksum file lives in
-      # diagnostics/ too (the draft contains only firmware, so the
-      # Verify step checks the downloaded factory.ubi against it).
+      # (first install via U-Boot) and sysupgrade.bin (upgrade from a
+      # running OpenWrt). sysupgrade.bin is NOT a copy of factory.ubi:
+      # Device/Default in the base tree builds it as sysupgrade-tar |
+      # append-metadata (kernel FIT + squashfs rootfs in a tar with a
+      # board CONTROL file, plus the fwtool metadata trailer). LuCI /
+      # sysupgrade requires that metadata (platform.sh sets
+      # REQUIRE_IMAGE_METADATA=1), so a plain copy of factory.ubi
+      # would fail validation. platform_do_upgrade for xiaomi,cr8806
+      # hands the tar to nand_do_upgrade, which writes kernel and
+      # rootfs into the current slot's UBI volumes. initramfs is a
+      # first-install-only image; buildinfo, the resolved .config and
+      # the sources ledger are diagnostic records, not release files.
+      # They go to diagnostics/ (workflow artifact, not release) so
+      # debugging a build does not lose them. The checksum file lives
+      # in diagnostics/ too (the draft contains only firmware, so the
+      # Verify step checks the downloaded files against it).
       - name: Stage artifacts
         run: |
           set -Eeuo pipefail
@@ -889,6 +894,7 @@ jobs:
           mkdir -p artifacts diagnostics
           cd openwrt
           cp bin/targets/qualcommax/ipq50xx/*"${{ matrix.device }}"*factory.ubi ../artifacts/ 2>/dev/null || true
+          cp bin/targets/qualcommax/ipq50xx/*"${{ matrix.device }}"*sysupgrade.bin ../artifacts/ 2>/dev/null || true
           # Rename the firmware to <board>-<version>-factory.ubi
           # (board label, not operator model): the OpenWrt-generated
           # name carries xiaomi_cr8806/cr8808, which misleads (same
@@ -910,14 +916,12 @@ jobs:
           if [ "$BRANCH" != "refs/heads/main" ]; then VERSION="${VERSION}-beta"; fi
           FACTORY_UBI="$(ls ../artifacts/*factory.ubi 2>/dev/null | head -1 || true)"
           [ -n "$FACTORY_UBI" ] && mv "$FACTORY_UBI" "../artifacts/${HW}-${VERSION}-factory.ubi"
-          # sysupgrade: the same UBI image under a sysupgrade name.
-          # The UbiFit template builds only factory.ubi, but the
-          # platform upgrade script (xiaomi,cr8806 -> nand_do_upgrade)
-          # accepts any UBI image, so this copy is what users flash
-          # from a running OpenWrt via LuCI/system upgrade.
-          if [ -f "../artifacts/${HW}-${VERSION}-factory.ubi" ]; then
-            cp "../artifacts/${HW}-${VERSION}-factory.ubi" "../artifacts/${HW}-${VERSION}-sysupgrade.ubi"
-          fi
+          # sysupgrade.bin is built by the base tree (Device/Default:
+          # sysupgrade-tar | append-metadata); stage the real image,
+          # never a renamed copy of factory.ubi (no metadata, fails
+          # LuCI/sysupgrade validation under REQUIRE_IMAGE_METADATA=1).
+          SYSUPGRADE_BIN="$(ls ../artifacts/*sysupgrade.bin 2>/dev/null | head -1 || true)"
+          [ -n "$SYSUPGRADE_BIN" ] && mv "$SYSUPGRADE_BIN" "../artifacts/${HW}-${VERSION}-sysupgrade.bin"
           cp bin/targets/qualcommax/ipq50xx/config.buildinfo ../diagnostics/ 2>/dev/null || true
           cp bin/targets/qualcommax/ipq50xx/feeds.buildinfo ../diagnostics/ 2>/dev/null || true
           # Stage the full resolved .config (upstream-style): the
@@ -925,9 +929,10 @@ jobs:
           # what actually built, and it is the diagnostic record.
           cp .config ../diagnostics/"${{ matrix.device }}.config" 2>/dev/null || echo "(no .config to stage)"
           cp ../third-party-sources.txt ../diagnostics/ 2>/dev/null || echo "(no third-party-sources ledger)"
-          # The factory image is mandatory; fail loudly without it so
+          # Both images are mandatory; fail loudly without either so
           # a release is never incomplete.
           ls ../artifacts/*factory.ubi
+          ls ../artifacts/*sysupgrade.bin
           cd ../artifacts && sha256sum * > ../diagnostics/sha256sums.txt
           ls -l ../artifacts ../diagnostics
 

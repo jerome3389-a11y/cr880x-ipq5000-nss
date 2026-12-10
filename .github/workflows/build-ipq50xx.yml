@@ -120,13 +120,14 @@ jobs:
           gh run download "${{ github.run_id }}" --name "ipq50xx-xiaomi_cr8808-nss-fw$FIRMWARE" --dir all-artifacts/cr8808 2>/dev/null || echo "(M81 artifact not found)"
           # Collect every firmware image, whatever sub-directory the
           # download laid out (find, not a fixed path): factory.ubi
-          # (first install via U-Boot) and sysupgrade.ubi (upgrade
-          # from a running OpenWrt; same UBI image, different name).
+          # (first install via U-Boot) and sysupgrade.bin (upgrade
+          # from a running OpenWrt; the base tree's sysupgrade-tar
+          # image with fwtool metadata, not a renamed factory.ubi).
           find all-artifacts -name '*factory.ubi' -exec cp {} release-files/ \; 2>/dev/null || true
-          find all-artifacts -name '*sysupgrade.ubi' -exec cp {} release-files/ \; 2>/dev/null || true
+          find all-artifacts -name '*sysupgrade.bin' -exec cp {} release-files/ \; 2>/dev/null || true
           ls -l release-files/
           [ -n "$(ls release-files/*factory.ubi 2>/dev/null)" ] || { echo "::error::no factory.ubi found in build artifacts" >&2; exit 1; }
-          [ -n "$(ls release-files/*sysupgrade.ubi 2>/dev/null)" ] || { echo "::error::no sysupgrade.ubi found in build artifacts" >&2; exit 1; }
+          [ -n "$(ls release-files/*sysupgrade.bin 2>/dev/null)" ] || { echo "::error::no sysupgrade.bin found in build artifacts" >&2; exit 1; }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -151,6 +152,13 @@ jobs:
             fi
           done
           [ -n "$VERSION" ] || { echo "::error::could not resolve version from file names" >&2; exit 1; }
+          # Every sysupgrade.bin must carry the same version.
+          for f in release-files/*sysupgrade.bin; do
+            b="$(basename "$f")"
+            v="${b%-sysupgrade.bin}"
+            v="${v#*-}"
+            [ "$VERSION" = "$v" ] || { echo "::error::sysupgrade version mismatch: $VERSION vs $v" >&2; exit 1; }
+          done
           echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+-[0-9.]+-[0-9]+-[0-9]+(-beta)?$' || { echo "::error::version does not look like kernel-NSS-run-attempt: $VERSION" >&2; exit 1; }
           KERNEL="${VERSION%%-*}"
           if [ "$BRANCH" = "refs/heads/main" ]; then
@@ -173,13 +181,14 @@ jobs:
           # Only devices actually built in this run are listed.
           {
             echo "FILE_LIST<<EOF"
-            for f in release-files/*.ubi; do
+            for f in release-files/*.ubi release-files/*.bin; do
+              [ -e "$f" ] || continue
               b="$(basename "$f")"
               case "$b" in
                 M79A-*factory.ubi) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 首次安装: $b" ;;
-                M79A-*sysupgrade.ubi) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 升级: $b" ;;
+                M79A-*sysupgrade.bin) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 升级: $b" ;;
                 M81-*factory.ubi) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 首次安装: $b" ;;
-                M81-*sysupgrade.ubi) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 升级: $b" ;;
+                M81-*sysupgrade.bin) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 升级: $b" ;;
                 *) echo "- $b" ;;
               esac
             done
@@ -245,7 +254,7 @@ jobs:
             ## Update (changes in this build)
             ${{ env.RELEASE_CHANGELOG }}
 
-            Flash: first install via trigsoft web UI (192.168.10.1) → factory.ubi; upgrade from a running OpenWrt via LuCI/System → sysupgrade.ubi (same image, keeps settings unless you choose otherwise).
+            Flash: first install via trigsoft web UI (192.168.10.1) → factory.ubi; upgrade from a running OpenWrt via LuCI/System → sysupgrade.bin (keeps settings unless you choose otherwise).
 
             Default credentials (public defaults, change after flashing if you want):
             - WiFi: SSID OpenWrt (2.4G) / OpenWrt_5G (5G), password 12345678 (WPA2)
@@ -275,7 +284,7 @@ jobs:
           cd /tmp/release-verify
           # The draft contains only firmware; each device's checksum
           # file lives in its diagnostics (not in the release), so
-          # check every downloaded factory.ubi against the combined
+          # check every downloaded firmware file against the combined
           # checksum lines.
           find "$GITHUB_WORKSPACE/all-artifacts" -name 'sha256sums.txt' -exec cat {} + > /tmp/combined-sha256sums.txt
           [ -s /tmp/combined-sha256sums.txt ] || { echo "::error::no sha256sums.txt found in build artifacts" >&2; exit 1; }
