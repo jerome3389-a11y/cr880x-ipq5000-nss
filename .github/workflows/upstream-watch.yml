@@ -1,47 +1,57 @@
-name: Upstream watch
-
-# Weekly patrol of the upstream sources the config-modifier rules are
-# grounded in (see .github/scripts/upstream-watch.py). When a watched
-# source moves, it opens an Issue listing the new commits. The Issue
-# is a tripwire for review only -- this workflow never changes the
-# tool itself. Rule updates still need a human (or Muse) to verify
-# the semantics against source before they are applied.
+# Upstream watch: auto beta on upstream move.
 #
-# It does NOT auto-merge, auto-edit index.html, or trigger a deploy.
-# The only file it commits is .github/upstream-state.json (the
-# last-checked commit per source), so the next run only reports
-# genuinely new commits.
+# The beta is just a beta: it always takes the latest upstream and
+# builds. No path filtering, no manual review gate.
+#
+# Weekly check (Monday 01:00 UTC = 09:00 CST) + manual dispatch.
+# When the base tree or the NSS feed HEAD has moved since the last
+# check, the script:
+#   1. fast-forwards the `test` branch to main,
+#   2. updates the NSS pin in feeds.conf on `test` (if the feed moved),
+#   3. dispatches the build workflow on `test` with base_ref = new
+#      base HEAD (a non-main build publishes a beta prerelease),
+#   4. opens an Issue listing the new upstream commits,
+#   5. records the new HEADs in .github/upstream-state.json.
+#
+# Merging a tested beta to stable (main) is the user's call: he
+# flashes the beta, tests it, and confirms. This workflow never
+# touches main and never triggers a stable build.
+
+name: Upstream watch (auto beta)
 
 on:
   schedule:
-    # Monday 01:00 UTC (09:00 CST).
     - cron: "0 1 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   watch:
-    runs-on: ubuntu-latest
+    name: Watch upstream, trigger beta if moved
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Check upstream sources
+      - name: Run upstream watch
+        run: python3 .github/scripts/upstream-watch.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python3 .github/scripts/upstream-watch.py
 
-      - name: Commit updated state
+      - name: Commit state if changed
         run: |
-          if git diff --quiet .github/upstream-state.json; then
-            echo "State unchanged, nothing to commit."
-            exit 0
+          set -Eeuo pipefail
+          if git status --porcelain -- .github/upstream-state.json | grep -q .; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .github/upstream-state.json
+            git commit -m "Upstream watch: record latest HEADs"
+            git push
+          else
+            echo "State unchanged."
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .github/upstream-state.json
-          git commit -m "Upstream watch: update last-checked commits"
-          git push
