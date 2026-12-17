@@ -15,7 +15,6 @@ Xiaomi/小米 CR8806 / CR8808 / CR8809（板本 M79A / M81）的 OpenWrt 固件�
 | 板本 | 设备 | 状态 |
 |---|---|---|
 | M79A | CR8806 / CR8808 / CR8809 | 真机验证 |
-| M81 | CR8808（M81）、Redmi AX3000、Xiaomi/小米 AX3000 | 未真机验证 |
 | B版 | CR881x（YT9215S） | 不支持，刷错变砖 |
 
 认板看板本，不要只看型号：CR8808 有 M79A 和 M81 两种。
@@ -40,7 +39,6 @@ Xiaomi/小米 CR8806 / CR8808 / CR8809（板本 M79A / M81）的 OpenWrt 固件�
 
 | 输入 | 可选值 | 默认 |
 |---|---|---|
-| `device` | `all` / `M79A` / `M81` | `all` |
 | `firmware` | `12.5` / `12.2` | `12.5` |
 
 ## 注意事项
@@ -61,11 +59,6 @@ Xiaomi/小米 CR8806 / CR8808 / CR8809（板本 M79A / M81）的 OpenWrt 固件�
 | `gpio_button_hotplug: loading out-of-tree module taints kernel`、`nat46: module loaded`、`qca-ssdk ... INFO`，模块加载信息 | 无 | 日志 |
 | `ath11k: htt event 48 not handled`，驱动未处理的事件通知 | 无 | 日志 |
 | `overlayfs: null uuid detected`、`check access for rdinit=/init failed`，squashfs/initramfs 启动常规 | 无 | 日志 |
-| `odhcpd: no public prefix on lan ... ra_lifetime to 0`，运营商未下发 IPv6 前缀（CGNAT）时的正确行为 | 低 | LAN 无公网 IPv6 前缀时无默认路由通告 |
-| IPQ5018 上 NSS 固件 12.5 支持 Mesh 硬件加速（与 IPQ60xx/IPQ807x 不同，那两颗只有 11.4 支持） | 无 | 说明 |
-| 内核 flow offloading 必须关，否则 NSS 加速失效 | 低 | 配置约束 |
-| NSS 固件是专有二进制 blob，caldata 来自设备自己的 ART 分区，ART/SBL1 不可刷写 | 低 | 刷机约束 |
 | 首次安装必须先刷 U-Boot 再刷 factory 镜像，原厂 web 刷不了第三方固件 | 低 | 安装流程 |
 | USB 存储不支持 btrfs（ext4/vfat/exfat 正常） | 低 | USB 存储 |
 | 256 MB 内存：无 sing-box、无 Adblock 管理界面，LuCI 上传固件不可靠，升级走一键更新或 U-Boot | 低 | 插件集与升级方式 |
-| M81 板本未经真机验证 | 中 | CR8808/CR8809 全部功能 |
