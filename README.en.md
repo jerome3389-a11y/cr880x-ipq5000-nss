@@ -4,7 +4,7 @@ OpenWrt firmware for Xiaomi/小米 CR8806 / CR8808 / CR8809 (board M79A / M81) w
 
 [简体中文](README.md) · English
 
-Overview, features, download: [zwrt.us.ci](https://zwrt.us.ci) · [Releases](https://github.com/jerome3389-a11y/ipq50xx-nss/releases) ![downloads](https://img.shields.io/github/downloads/jerome3389-a11y/ipq50xx-nss/total)
+Overview, features, download: [zwrt.us.ci](https://zwrt.us.ci) [![downloads](https://img.shields.io/github/downloads/jerome3389-a11y/ipq50xx-nss/total)](https://github.com/jerome3389-a11y/ipq50xx-nss/releases)
 
 > Status: latest stable #51 (6.18-12.5-51-1, released 2026-12-08). NSS and dual conduit verified on M79A hardware (#47); M81 not yet verified on hardware.
 >
