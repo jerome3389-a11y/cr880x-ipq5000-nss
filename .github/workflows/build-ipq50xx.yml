@@ -395,7 +395,7 @@ jobs:
           restore-keys: |
             ipq50xx-${{ matrix.device }}-staging-${{ env.FIRMWARE }}-${{ hashFiles('feeds.conf', 'configs/**', 'dts/**') }}-
             ipq50xx-${{ matrix.device }}-staging-${{ inputs.base_ref }}-
-            ipq50xx-${{ matrix.device }}-staging-
+            ipq50xx-${{ matrix.device }}-staging-${{ env.FIRMWARE }}-
           path: |
             openwrt/staging_dir
 
@@ -406,7 +406,7 @@ jobs:
           restore-keys: |
             ipq50xx-${{ matrix.device }}-dl-${{ env.FIRMWARE }}-${{ hashFiles('feeds.conf', 'configs/**', 'dts/**') }}-
             ipq50xx-${{ matrix.device }}-dl-${{ inputs.base_ref }}-
-            ipq50xx-${{ matrix.device }}-dl-
+            ipq50xx-${{ matrix.device }}-dl-${{ env.FIRMWARE }}-
           path: |
             openwrt/dl
 
