@@ -4,7 +4,7 @@ Xiaomi/小米 CR8806 / CR8808 / CR8809（板本 M79A / M81）的 OpenWrt 固件�
 
 简体中文 · [English](README.en.md)
 
-介绍、特性、下载：[zwrt.us.ci](https://zwrt.us.ci) [![downloads](https://img.shields.io/github/downloads/jerome3389-a11y/ipq50xx-nss/total)](https://github.com/jerome3389-a11y/ipq50xx-nss/releases) [![release](https://img.shields.io/github/v/release/jerome3389-a11y/ipq50xx-nss)](https://github.com/jerome3389-a11y/ipq50xx-nss/releases) [![build](https://github.com/jerome3389-a11y/ipq50xx-nss/actions/workflows/build-ipq50xx.yml/badge.svg)](https://github.com/jerome3389-a11y/ipq50xx-nss/actions/workflows/build-ipq50xx.yml)
+[![downloads](https://img.shields.io/github/downloads/jerome3389-a11y/ipq50xx-nss/total)](https://github.com/jerome3389-a11y/ipq50xx-nss/releases) [![release](https://img.shields.io/github/v/release/jerome3389-a11y/ipq50xx-nss)](https://github.com/jerome3389-a11y/ipq50xx-nss/releases) [![build](https://github.com/jerome3389-a11y/ipq50xx-nss/actions/workflows/build-ipq50xx.yml/badge.svg)](https://github.com/jerome3389-a11y/ipq50xx-nss/actions/workflows/build-ipq50xx.yml)
 
 > 状态：M79A 真机验证过 NSS 与双 conduit；M81 未真机验证。
 >
