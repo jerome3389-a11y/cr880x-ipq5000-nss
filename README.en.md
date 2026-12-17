@@ -15,6 +15,7 @@ Overview, features, download: [zwrt.us.ci](https://zwrt.us.ci) [![downloads](htt
 | Board | Devices | Status |
 |---|---|---|
 | M79A | CR8806 / CR8808 / CR8809 | Verified on hardware |
+| M81 | CR8808 (M81), Redmi AX3000, Xiaomi/小米 AX3000 | Not yet verified |
 | B version | CR881x (YT9215S) | Not supported — wrong flash bricks it |
 
 Check the board, not just the model name: CR8808 comes in both M79A and M81.
@@ -40,6 +41,7 @@ Base [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma) (`c3p
 | Input | Options | Default |
 |---|---|---|
 | `firmware` | `12.5` / `12.2` | `12.5` |
+| `device` | `all` / `M79A` / `M81` | `all` |
 
 ## Notes
 
