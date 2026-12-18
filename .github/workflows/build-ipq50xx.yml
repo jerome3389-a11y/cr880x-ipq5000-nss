@@ -47,6 +47,11 @@ on:
         options:
           - "12.5"
           - "12.2"
+      nss_ref:
+        description: "NSS feed commit override for beta (empty = pinned)"
+        required: false
+        default: ""
+        type: string
       base_ref:
         description: "kuncy7/openwrt-nss-edma commit to build. Default is the HEAD of c3po-tag-8021q as seen on the repo page on 2026-11-25; refresh it when rebasing."
         required: true
@@ -340,6 +345,7 @@ jobs:
           # tree's feeds.conf.default before running ./scripts/feeds
           # update.
           cp ../feeds.conf feeds.conf
+          if [ -n "${{ inputs.nss_ref }}" ]; then sed -i -E "s#^(src-git nss(_packages)? [^ ^]+)\^[0-9a-f]{40}#\1^${{ inputs.nss_ref }}#" feeds.conf; grep "^src-git nss" feeds.conf; fi
           # Log precision: print the feed sources, so the log alone
           # shows the feed state for this run.
           echo "=== FEED SOURCES ==="
