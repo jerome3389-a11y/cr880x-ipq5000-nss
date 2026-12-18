@@ -22,6 +22,14 @@ name: Build ZWRT IPQ50xx NSS firmware
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: "stable or beta prerelease"
+        required: true
+        default: "stable"
+        type: choice
+        options:
+          - stable
+          - beta
       device:
         description: "Pick by board version; carrier model numbers (8806/8808/8809) do not decide. all = M79A + M81 (same run, same HEAD, default); M79A = CR8806/CR8808/CR8809 board M79A (IPQ5018 + 2.4G MXD7223) only; M81 = CR8808 board M81 / Redmi AX3000 (IPQ5018 + 2.4G CTR66266) only. B-version boards (CR881x, IPQ5018) are not supported."
         required: true
@@ -745,7 +753,7 @@ jobs:
             KVER=$(grep -oE 'KERNEL_(TESTING_)?PATCHVER:=[0-9.]+' target/linux/qualcommax/Makefile | tail -1 | cut -d= -f2)
             case "${{ matrix.device }}" in xiaomi_cr8806) HW="M79A" ;; xiaomi_cr8808) HW="M81" ;; *) HW="${{ matrix.device }}" ;; esac
             BVER="ZWRT-${KVER}-${HW}-${{ github.run_number }}"
-            if [ "${{ github.ref }}" != "refs/heads/main" ]; then BVER="${BVER}-beta"; fi
+            if [ "${{ inputs.channel }}" = "beta" ]; then BVER="${BVER}-beta"; fi
             echo "$BVER" > files/etc/zwrt-version
             echo "=== BAKED VERSION: $BVER ==="
             chmod +x files/etc/uci-defaults/* 2>/dev/null || true
@@ -929,7 +937,7 @@ jobs:
           [ -n "$KERNEL" ] || KERNEL="$(grep -E '^KERNEL_PATCHVER:=' target/linux/qualcommax/Makefile | head -1 | cut -d= -f2 | tr -d ' ' || true)"
           [ -n "$KERNEL" ] || { echo "ERROR: cannot read kernel version" >&2; exit 1; }
           VERSION="ZWRT-${KERNEL}-${{ github.run_number }}"
-          if [ "$BRANCH" != "refs/heads/main" ]; then VERSION="${VERSION}-beta"; fi
+          if [ "${{ inputs.channel }}" = "beta" ]; then VERSION="${VERSION}-beta"; fi
           FACTORY_UBI="$(ls ../artifacts/*factory.ubi 2>/dev/null | head -1 || true)"
           [ -n "$FACTORY_UBI" ] && mv "$FACTORY_UBI" "../artifacts/ZWRT-${KERNEL}-${HW}-${{ github.run_number }}${VERSION##*${{ github.run_number }}}-factory.ubi"
           SYSUP="$(ls ../artifacts/*sysupgrade.bin 2>/dev/null | head -1 || true)"
@@ -1124,7 +1132,7 @@ jobs:
           [ -n "$VERSION" ] || { echo "::error::could not resolve version from file names" >&2; exit 1; }
           echo "$VERSION" | grep -Eq '^ZWRT-[0-9]+\.[0-9]+-[0-9]+(-beta)?$' || { echo "::error::version does not look like kernel-NSS-run: $VERSION" >&2; exit 1; }
           KERNEL="$(echo "$VERSION" | cut -d- -f2)"
-          if [ "$BRANCH" = "refs/heads/main" ]; then
+          if [ "${{ inputs.channel }}" != "beta" ]; then
             IS_BETA="false"
             RELEASE_NAME="ZWRT IPQ5018 NSS FW $FIRMWARE - Kernel $KERNEL (Build #${{ github.run_number }})"
             BETA_NOTE=""
