@@ -547,9 +547,6 @@ jobs:
           ls -l "$PATCH_DIR/998-ath11k-dp-rx-frag-double-free.patch"
           ls -l "$PATCH_DIR/998-ath11k-2ghz-7935-amsdu.patch"
           ls -l "$PATCH_DIR/998-ath11k-skip-fw-api2-probe-on-ahb.patch"
-          test -f ../patches/999-ath11k-tqm-fw-drops.patch || { echo "::error:: repo patches/999-ath11k-tqm-fw-drops.patch missing"; exit 1; }
-          cp ../patches/999-ath11k-tqm-fw-drops.patch "$PATCH_DIR/"
-          ls -l "$PATCH_DIR/999-ath11k-tqm-fw-drops.patch"
 
       # nss-tools ath11k_pci guard: boards without a PCIe radio ship
       # no ath11k_pci module, but nss-dwmac-up and nss-dwmac.init
