@@ -45,12 +45,11 @@ uci commit uhttpd
 /etc/init.d/uhttpd restart >/dev/null 2>&1
 
 
-# --- zram swap size (256 MB board, ~169 MiB visible) ---
-# Half of visible RAM (84 MB, lz4): peak cushion against OOM only.
-# Online update downloads on-device now, no LuCI upload peak; a
-# 256 MB cap, when full, eats half of visible RAM in compressed
-# pages and makes pressure worse (device-measured 2026-12-19).
-uci set system.@system[0].zram_size_mb='84'
+# --- zram swap size (256 MB board, ~168 MiB visible) ---
+# Default is half of visible RAM (84 MB) and it sat 98% unused while
+# a LuCI firmware upload OOM-killed uhttpd. 256 MB of zram (lz4) lets
+# cold pages swap out compressed instead of killing processes.
+uci set system.@system[0].zram_size_mb='256'
 uci set system.@system[0].zram_comp_algo='lz4'
 uci commit system
 
