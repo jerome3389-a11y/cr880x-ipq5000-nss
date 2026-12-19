@@ -7,7 +7,7 @@ var ZWRT_ZH = {"Service Trim": "服务精简", "Detect": "检测", "Detecting...
 function T(s) { return (((L.env && L.env.lang) || document.documentElement.lang || '').indexOf('zh') == 0 && ZWRT_ZH[s]) ? ZWRT_ZH[s] : _(s); }
 function reasonText(s) {
 	if (((L.env && L.env.lang) || document.documentElement.lang || '').indexOf('zh') != 0) return s;
-	var map = [['not enabled in config','配置未启用'],['enabled in config','配置已启用'],['ad blocking enabled','广告拦截已启用'],['queue enabled','队列已启用'],['proxy enabled','代理已启用'],['driven by homeproxy','由 homeproxy 驱动'],['Athena LED display','雅典娜 LED 显示'],['config never modified since flashing','刷机后配置未修改'],['no connections','无连接'],['client connection(s) now','个客户端连接'],['config modified','配置修改于'],['no config file','无配置文件'],['running and config modified','运行中且配置已修改'],['already disabled and not running','已禁用且未运行'],['check before disabling','禁用前请确认'],['[firmware]','[固件]'],['[installed]','[自装]']];
+	var map = [['not enabled in config','配置未启用'],['enabled in config','配置已启用'],['ad blocking enabled','广告拦截已启用'],['queue enabled','队列已启用'],['proxy enabled','代理已启用'],['driven by homeproxy','由 homeproxy 驱动'],['Athena LED display','雅典娜 LED 显示'],['config never modified since flashing','刷机后配置未修改'],['config never modified','配置未修改'],['no USB printer','无 USB 打印机'],['share configured','已配置共享'],['no connections','无连接'],['client connection(s) now','个客户端连接'],['config modified','配置修改于'],['no config file','无配置文件'],['running and config modified','运行中且配置已修改'],['already disabled and not running','已禁用且未运行'],['check before disabling','禁用前请确认'],['[firmware]','[固件]'],['[installed]','[自装]']];
 	map.forEach(function(m) { s = s.split(m[0]).join(m[1]); });
 	return s.replace(/(\d+)d ago/g, '$1天前');
 }
