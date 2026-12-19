@@ -3,11 +3,10 @@
 # One workflow builds every device (matrix) and publishes ONE
 # release per build with all models' firmware in it.
 #
-# Two lines, one release per build (not one per board):
-# - main builds publish a stable release (--latest);
-# - builds from any other branch publish a beta prerelease (never
-#   --latest). A beta is never re-tagged into a stable: tested code
-#   merges to main, and main rebuilds the stable release.
+# One main branch; the channel input decides the release kind:
+# - stable publishes a stable release (--latest);
+# - beta publishes a prerelease (never --latest). A beta is never
+#   re-tagged into a stable: stable is rebuilt from main.
 # Each release holds every device's firmware; its body states which
 # model each file is for.
 #
@@ -84,7 +83,6 @@ jobs:
       DEVICE: ${{ matrix.device }}
       FIRMWARE: ${{ inputs.firmware }}
       BASE_REF: ${{ inputs.base_ref }}
-      BRANCH: ${{ github.ref }}
     timeout-minutes: 360
     # Serialize runs per device (upstream-style): two runs sharing the
     # cache and the release must never overlap, and a queued run must
@@ -923,8 +921,7 @@ jobs:
           # name carries xiaomi_cr8806/cr8808, which misleads (same
           # hardware, operator suffix only). The version carries no
           # board label (one release per build, not one per board);
-          # a build from any branch other than main is a beta, so
-          # its version carries a -beta suffix. The caller's release
+          # a beta channel build carries a -beta suffix. The caller's release
           # job reads the version back from this file name. Rename
           # before sha256sums.txt so the checksum file and the
           # release asset carry the new name.
@@ -1003,11 +1000,9 @@ jobs:
       # No release steps here: the caller (build-ipq50xx.yml) runs a
       # release job after every device build, collecting all devices'
       # artifacts into ONE release per build (one release per version;
-      # the body states which model each file is for). Main builds
-      # publish a stable release; builds from any other branch publish
-      # a beta prerelease. A beta is never re-tagged into a stable:
-      # tested code merges to main, and main rebuilds the stable
-      # release.
+      # the body states which model each file is for). The channel
+      # input decides: stable publishes a stable release, beta a
+      # prerelease. A beta is never re-tagged into a stable.
 
       # Cleanup runs only when the build succeeded, and never fails the
       # job: the release above is already published by then, and the user
@@ -1082,7 +1077,6 @@ jobs:
       contents: write
       actions: read
     env:
-      BRANCH: ${{ github.ref }}
       FIRMWARE: ${{ inputs.firmware }}
       BASE_REF: ${{ inputs.base_ref }}
     steps:
