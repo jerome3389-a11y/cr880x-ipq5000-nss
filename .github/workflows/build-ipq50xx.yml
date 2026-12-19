@@ -56,6 +56,10 @@ on:
         required: true
         default: "17d00f4a1b096698ca703a4c41ba651b0ba40ac9"
 
+permissions:
+  contents: write
+  actions: write
+
 env:
   BASE_REPO: https://github.com/kuncy7/openwrt-nss-edma.git
   TZ: Asia/Shanghai
